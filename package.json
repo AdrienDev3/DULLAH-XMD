@@ -43,6 +43,7 @@
     "body-parser": "^1.20.2",
     "buffer": "^6.0.3",
     "cache-manager": "latest",
+    "canvas": "^2.11.2",
     "canvacord": "^5.4.8",
     "cfonts": "^3.2.0",
     "chal": "^0.0.1-security.0",
