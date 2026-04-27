@@ -1,20 +1,57 @@
 'use strict';
 
-const axios = require('axios');
+const { zokou } = require('../framework/zokou');
 
-const scriptName = 'whosaid.js';
-const scriptUrl = `https://dullah-xmd-commands-seven.vercel.app/${scriptName}`;
+// whosaid: reveals who sent a quoted/replied-to message
+zokou(
+  {
+    nomCom: 'whosaid',
+    aliases: ['quotedby', 'sender'],
+    categorie: 'General',
+    reaction: '🔍',
+  },
+  async (dest, zk, commandeOptions) => {
+    const {
+      ms,
+      repondre,
+      auteurMsgRepondu,
+      msgRepondu,
+    } = commandeOptions;
 
-async function loadScript() {
-    try {
-        const response = await axios.get(scriptUrl);
-        const scriptContent = response.data;
+    // Must be a reply to another message
+    const contextInfo =
+      ms?.message?.extendedTextMessage?.contextInfo ||
+      ms?.message?.imageMessage?.contextInfo ||
+      ms?.message?.videoMessage?.contextInfo ||
+      ms?.message?.stickerMessage?.contextInfo ||
+      ms?.contextInfo ||
+      null;
 
-        console.log(`✅ ${scriptName} fetched and loaded successfully!`);
-        eval(scriptContent);
-    } catch (error) {
-        console.error(`❌ Error loading ${scriptName}:`, error.message);
+    const quotedParticipant =
+      contextInfo?.participant ||
+      contextInfo?.remoteJid ||
+      auteurMsgRepondu ||
+      null;
+
+    if (!quotedParticipant) {
+      return repondre('⚠️ Please reply to a message to find out who sent it.');
     }
-}
 
-loadScript();
+    const phone = quotedParticipant.split(':')[0].split('@')[0];
+    const isGroup = dest.endsWith('@g.us');
+
+    let displayName = `+${phone}`;
+    if (isGroup) {
+      try {
+        const groupMeta = await zk.groupMetadata(dest);
+        const member = groupMeta.participants.find(p => {
+          const pPhone = p.id.split(':')[0].split('@')[0].replace(/[^0-9]/g, '');
+          return pPhone === phone || p.id === quotedParticipant;
+        });
+        if (member?.name) displayName = member.name;
+      } catch (_) {}
+    }
+
+    repondre(`🔍 That message was sent by:\n📱 *${displayName}*\n🆔 \`${quotedParticipant}\``);
+  }
+);
