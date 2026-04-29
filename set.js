@@ -34,7 +34,7 @@ const config = {
 SIPUTZX: process.env.SIPUTZX || 'https://api.akuari.my.id',
 
     OWNER_NAME: process.env.OWNER_NAME || 'DULLAH-MD',
-    NUMERO_OWNER: process.env.NUMERO_OWNER || process.env.OWNER_NUMBER || '255716945971',
+    NUMERO_OWNER: process.env.NUMERO_OWNER || process.env.OWNER_NUMBER || '4915511034702',
     BOT_NAME: process.env.BOT_NAME || 'ᴅᴜʟʟᴀʜ-xᴍᴅ v²',
     URL: process.env.IMAGE_MENU || 'https://files.catbox.moe/3v4ezj.jpeg',
     MODE: process.env.PUBLIC_MODE || 'yes',
